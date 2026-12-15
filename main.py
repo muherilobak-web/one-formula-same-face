@@ -1,5 +1,8 @@
 # One Formula, Same Face: a reusable AI image recipe.
+# The ENTRY text below is the submitted recipe and must stay verbatim;
+# only the writing logic around it may be hardened.
 import os
+from pathlib import Path
 
 ENTRY = """ONE FORMULA, SAME FACE
 LOCK (verbatim every time): Mira Vale, 34, heart face, warm-olive skin, amber almond eyes, straight nose, fuller lower lip, mole left cheek, black bob, blunt fringe, silver hoop left ear only.
@@ -14,12 +17,17 @@ QC: mole/fringe/amber eyes intact? age/face same? teal-rust only, no palette cre
 
 
 def main():
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as handle:
+    # Tolerate a blank/whitespace-only MAKEFUN_OUTPUT_DIR (some runners
+    # export it empty) by falling back to the default output directory.
+    configured = (os.environ.get("MAKEFUN_OUTPUT_DIR") or "").strip()
+    out_dir = Path(configured) if configured else Path("/output")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / "entry.txt"
+    # newline="\n" keeps the recipe byte-identical on every platform, and
+    # the explicit chmod guarantees the grader (a different uid) can read it.
+    with path.open("w", encoding="utf-8", newline="\n") as handle:
         handle.write(ENTRY)
-    os.chmod(path, 0o644)
+    path.chmod(0o644)
 
 
 if __name__ == "__main__":
